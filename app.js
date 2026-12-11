@@ -41,12 +41,12 @@ import {
 // project configuration from:
 // Firebase Console -> Project Settings -> General -> Your apps -> Web app
 const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_AUTH_DOMAIN",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_STORAGE_BUCKET",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    apiKey: "AIzaSyDQxqKgdHDIu24gvqzc-wky5srP21WkYiw",
+    authDomain: "mca-college-noticeboard.firebaseapp.com",
+    projectId: "mca-college-noticeboard",
+    storageBucket: "mca-college-noticeboard.firebasestorage.app",
+    messagingSenderId: "818373013826",
+    appId: "1:818373013826:web:b5b59a03b075cb4b7998db"
 };
 
 // Initialize Firebase App once, then attach Auth and Firestore to the same app
