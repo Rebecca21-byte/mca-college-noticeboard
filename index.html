@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCA College Noticeboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- =====================================================
+         HEADER & NAVIGATION BAR
+         ===================================================== -->
+    <header class="site-header">
+        <div class="container header-content">
+            <div class="brand">
+                <h1 class="site-title">MCA College Noticeboard</h1>
+                <p class="site-subtitle">Department of Master of Computer Applications</p>
+            </div>
+            <!-- Navigation links shown when logged in -->
+            <nav id="header-nav" class="main-nav hidden" aria-label="Primary Navigation">
+                <a href="#notice-form-section" class="nav-link">Add Notice</a>
+                <a href="#notices-section" class="nav-link">Published Notices</a>
+                <button type="button" id="refresh-btn" class="nav-btn">Refresh</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+    <main class="container main-content">
+        <!-- =================================================
+             A. AUTHENTICATION SECTION (Visible when logged out)
+             ================================================= -->
+        <section id="auth-section" class="card auth-section" aria-labelledby="auth-heading">
+            <div class="auth-header">
+                <h2 class="auth-app-title">MCA College Noticeboard</h2>
+                <h3 id="auth-heading" class="auth-subtitle">User Registration / Login</h3>
+                <p class="section-hint">Sign in with your email and password, or register a new account to access the noticeboard.</p>
+            </div>
+
+            <!-- Authentication success / error messages -->
+            <div id="auth-message" class="status-banner hidden" role="alert" aria-live="polite"></div>
+
+            <form id="auth-form" novalidate>
+                <div class="form-group">
+                    <label for="auth-email">Email Address <span class="required">*</span></label>
+                    <input
+                        type="email"
+                        id="auth-email"
+                        name="email"
+                        placeholder="e.g., faculty@college.edu"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-password">Password <span class="required">*</span></label>
+                    <input
+                        type="password"
+                        id="auth-password"
+                        name="password"
+                        placeholder="Minimum 6 characters"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="login-btn" class="btn btn-primary">Login</button>
+                    <button type="button" id="register-btn" class="btn btn-secondary">Register</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- =================================================
+             B. NOTICEBOARD SECTION (Initially hidden until logged in)
+             ================================================= -->
+        <div id="noticeboard-section" class="noticeboard-wrapper hidden">
+            <!-- Welcome & User Info Bar -->
+            <section class="card welcome-bar" aria-label="User Session">
+                <div class="welcome-info">
+                    <h2 class="welcome-title">Welcome to MCA Noticeboard</h2>
+                    <p class="user-email-text">
+                        Logged in as: <strong id="user-email"></strong>
+                    </p>
+                </div>
+                <button type="button" id="logout-btn" class="btn btn-logout">Logout</button>
+            </section>
+
+            <!-- Noticeboard Status / Notification Banner for CRUD Messages -->
+            <div id="status-message" class="status-banner hidden" role="alert" aria-live="polite"></div>
+
+            <!-- ADD / UPDATE NOTICE FORM -->
+            <section id="notice-form-section" class="card form-section" aria-labelledby="form-heading">
+                <div class="section-header">
+                    <h2 id="form-heading">Add / Update Notice</h2>
+                    <p class="section-hint">Fill in the details below to publish or update a department notice.</p>
+                </div>
+
+                <form id="notice-form" novalidate>
+                    <!-- Hidden input to store the Firestore document ID when editing -->
+                    <input type="hidden" id="notice-id" value="">
+
+                    <div class="form-group">
+                        <label for="notice-title">Notice Title <span class="required">*</span></label>
+                        <input
+                            type="text"
+                            id="notice-title"
+                            name="title"
+                            placeholder="e.g., MCA Internal Examination"
+                            maxlength="120"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notice-category">Category <span class="required">*</span></label>
+                        <select id="notice-category" name="category" required>
+                            <option value="">-- Select Category --</option>
+                            <option value="Examination">Examination</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Events">Events</option>
+                            <option value="General">General</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notice-description">Notice Description <span class="required">*</span></label>
+                        <textarea
+                            id="notice-description"
+                            name="description"
+                            rows="4"
+                            placeholder="Enter the full notice details..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="save-btn" class="btn btn-primary">Save Notice</button>
+                        <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- PUBLISHED NOTICES & EMPTY STATE -->
+            <section id="notices-section" class="notices-section" aria-labelledby="notices-heading">
+                <div class="section-header notices-header">
+                    <div>
+                        <h2 id="notices-heading">Published Notices</h2>
+                        <p class="section-hint">Official announcements for MCA students and faculty.</p>
+                    </div>
+                    <span id="notice-count" class="notice-count-badge">0 Notices</span>
+                </div>
+
+                <!-- Loading indicator shown while fetching from Firestore -->
+                <div id="loading-state" class="state-box hidden">
+                    <p>Loading notices...</p>
+                </div>
+
+                <!-- Empty state shown when there are no notices -->
+                <div id="empty-state" class="card state-box hidden">
+                    <p>No notices available. Add your first notice!</p>
+                </div>
+
+                <!-- Notice cards are safely injected here via JavaScript -->
+                <div id="notices-list" class="notices-grid"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+    <footer class="site-footer">
+        <div class="container">
+            <p>MCA College Noticeboard &bull; Practical 8: Firebase Authentication &amp; Cloud Firestore CRUD</p>
+        </div>
+    </footer>
+
+    <!-- Load app.js as an ES6 module -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
